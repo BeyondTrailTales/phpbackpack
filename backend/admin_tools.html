@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BeyondTrailTales Admin Tools</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            max-width: 800px; 
+            margin: 0 auto;
+        }
+        .tool-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success { 
+            background-color: #d4edda; 
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error { 
+            background-color: #f8d7da; 
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <h1>BeyondTrailTales Admin Tools</h1>
+    
+    <div class="tool-section">
+        <h2>Rate Limit Management</h2>
+        <p>Use this to clear login rate limits when you get a 429 error.</p>
+        <button onclick="clearRateLimit()">Clear All Rate Limits</button>
+        <button onclick="checkRateLimit()">Check Current Rate Limits</button>
+        <div id="rateLimitResult"></div>
+    </div>
+
+    <div class="tool-section">
+        <h2>Database Status</h2>
+        <p>Check database connection and tables.</p>
+        <button onclick="checkDatabase()">Check Database Status</button>
+        <div id="databaseResult"></div>
+    </div>
+
+    <div class="tool-section">
+        <h2>Demo User Management</h2>
+        <p>Check or create the demo user account.</p>
+        <button onclick="checkDemoUser()">Check Demo User</button>
+        <button onclick="resetDemoPassword()">Reset Demo Password</button>
+        <div id="demoUserResult"></div>
+    </div>
+
+    <div class="tool-section">
+        <h2>Test Login</h2>
+        <p>Test the login endpoint directly.</p>
+        <button onclick="testLogin()">Test Demo Login</button>
+        <div id="loginResult"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/beyondtrailtales/backend/api';
+
+        function showResult(elementId, success, content) {
+            const element = document.getElementById(elementId);
+            element.className = `result ${success ? 'success' : 'error'}`;
+            element.textContent = content;
+        }
+
+        async function clearRateLimit() {
+            try {
+                // Direct API call to a custom endpoint
+                const response = await fetch(`${API_URL}/admin/clear-rate-limit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action: 'clear' })
+                });
+                
+                if (!response.ok) {
+                    // If the endpoint doesn't exist, show instructions
+                    showResult('rateLimitResult', false, 
+                        'Rate limit clearing endpoint not available.\n\n' +
+                        'To manually clear rate limits:\n' +
+                        '1. Open phpMyAdmin (http://localhost/phpmyadmin)\n' +
+                        '2. Select the "beyondtrailtales" database\n' +
+                        '3. Find the "login_attempts" table\n' +
+                        '4. Click "Empty" or run: DELETE FROM login_attempts;\n'
+                    );
+                    return;
+                }
+                
+                const data = await response.json();
+                showResult('rateLimitResult', data.success, JSON.stringify(data, null, 2));
+            } catch (error) {
+                showResult('rateLimitResult', false, 
+                    'Cannot directly clear rate limits from browser.\n\n' +
+                    'Manual steps:\n' +
+                    '1. Open phpMyAdmin\n' +
+                    '2. Go to beyondtrailtales database\n' +
+                    '3. SQL tab and run: DELETE FROM login_attempts;\n' +
+                    '   or\n' +
+                    '4. Find login_attempts table and click "Empty"'
+                );
+            }
+        }
+
+        async function checkRateLimit() {
+            showResult('rateLimitResult', true, 
+                'To check rate limits:\n' +
+                '1. Open phpMyAdmin\n' +
+                '2. Go to beyondtrailtales database\n' +
+                '3. Browse the "login_attempts" table\n' +
+                '4. You will see all login attempts with timestamps'
+            );
+        }
+
+        async function checkDatabase() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                showResult('databaseResult', response.ok, 
+                    `API Status: ${response.ok ? 'Working' : 'Not Working'}\n` +
+                    `Response: ${JSON.stringify(data, null, 2)}`
+                );
+            } catch (error) {
+                showResult('databaseResult', false, `Error: ${error.message}`);
+            }
+        }
+
+        async function checkDemoUser() {
+            showResult('demoUserResult', true, 
+                'To check demo user:\n' +
+                '1. Open phpMyAdmin\n' +
+                '2. Go to beyondtrailtales database\n' +
+                '3. Browse the "users" table\n' +
+                '4. Look for email: demo@beyondtrailtales.com\n\n' +
+                'If not found, run in command prompt:\n' +
+                'cd C:\\xampp2\\htdocs\\beyondtrailtales\\backend\n' +
+                'php database\\seeds\\demo_user.php'
+            );
+        }
+
+        async function resetDemoPassword() {
+            showResult('demoUserResult', true, 
+                'To reset demo password:\n' +
+                '1. Open phpMyAdmin\n' +
+                '2. Go to beyondtrailtales database\n' +
+                '3. Run this SQL:\n\n' +
+                'UPDATE users SET password_hash = "$2y$12$YMiCqFhNxK8n1Lv.cOlgb.Q1HfFqE9.eNl9fhDU6Zks8qF7yy3Lwq" WHERE email = "demo@beyondtrailtales.com";\n\n' +
+                'This sets the password to: demo123'
+            );
+        }
+
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_URL}/v1/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'demo@beyondtrailtales.com',
+                        password: 'demo123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                showResult('loginResult', response.ok, 
+                    `Status: ${response.status} ${response.statusText}\n\n` +
+                    `Response:\n${JSON.stringify(data, null, 2)}`
+                );
+            } catch (error) {
+                showResult('loginResult', false, `Error: ${error.message}`);
+            }
+        }
+
+        // Auto-check database on load
+        window.onload = () => {
+            checkDatabase();
+        };
+    </script>
+</body>
+</html>

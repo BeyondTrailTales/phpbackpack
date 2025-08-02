@@ -1,0 +1,47 @@
+# Composer
+/vendor/
+composer.lock
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+error_log
+access_log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads
+/uploads/
+/public/uploads/
+/storage/
+
+# Cache
+/cache/
+*.cache
+
+# Testing
+/coverage/
+.phpunit.result.cache
+
+# Database
+*.sql
+*.sqlite
+*.db
+
+# Backups
+*.bak
+*.backup
+backup/

@@ -1,0 +1,22 @@
+# Enable RewriteEngine
+RewriteEngine On
+
+# Set the base directory
+RewriteBase /beyondtrailtales/backend/
+
+# Redirect all requests to api/index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/(.*)$ api/index.php [QSA,L]
+
+# Prevent direct access to PHP files (except api/index.php)
+RewriteCond %{REQUEST_URI} !^/beyondtrailtales/backend/api/index\.php$
+RewriteCond %{REQUEST_URI} \.php$
+RewriteRule .* - [F,L]
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>

@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  
+  # If the request is for the app directory, let it pass through
+  RewriteCond %{REQUEST_URI} ^/beyondtrailtales/beyondtrailtales-app/dist/
+  RewriteRule ^ - [L]
+  
+  # Optional: Redirect root to the app
+  RewriteRule ^$ /beyondtrailtales/beyondtrailtales-app/dist/ [L,R=301]
+</IfModule>
